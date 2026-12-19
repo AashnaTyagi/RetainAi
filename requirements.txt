@@ -1,0 +1,4 @@
+# Used by Streamlit Community Cloud (which resolves requirements.txt from the
+# repository root). Points to the lean frontend dependency set so cloud deploys
+# install fast without MLflow/DVC/training overhead.
+-r telecom-ai-retention/requirements-frontend.txt
