@@ -126,3 +126,37 @@ class TestExplain:
         bad = {**sample_customer_dict, "Contract": "Three year"}
         r = client.post("/explain", json=bad)
         assert r.status_code == 422
+
+
+class TestPredictBatchCsv:
+    def test_valid_csv_returns_summary_and_predictions(self, client, sample_customer_dict):
+        import io
+        import pandas as pd
+
+        df = pd.DataFrame([sample_customer_dict, {**sample_customer_dict, "tenure": 60, "Contract": "Two year"}])
+        buf = io.BytesIO()
+        df.to_csv(buf, index=False)
+        r = client.post(
+            "/predict_batch_csv",
+            files={"file": ("customers.csv", buf.getvalue(), "text/csv")},
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["count"] == 2
+        assert len(body["predictions"]) == 2
+        assert body["summary"]["total_customers"] == 2
+        assert 0.0 <= body["summary"]["avg_churn_probability"] <= 1.0
+
+    def test_missing_columns_csv_rejected(self, client):
+        r = client.post(
+            "/predict_batch_csv",
+            files={"file": ("bad.csv", b"gender,tenure\nFemale,5\n", "text/csv")},
+        )
+        assert r.status_code == 422
+
+    def test_empty_csv_rejected(self, client):
+        r = client.post(
+            "/predict_batch_csv",
+            files={"file": ("empty.csv", b"", "text/csv")},
+        )
+        assert r.status_code == 422

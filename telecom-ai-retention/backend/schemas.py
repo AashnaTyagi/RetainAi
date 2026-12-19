@@ -76,6 +76,23 @@ class BatchPredictionResponse(BaseModel):
     count: int
 
 
+class BatchCsvSummary(BaseModel):
+    total_customers: int
+    predicted_churners: int
+    predicted_churn_rate: float
+    avg_churn_probability: float
+    monthly_revenue_at_risk: Optional[float]
+    urgent_count: int
+    high_count: int
+    monitor_count: int
+
+
+class BatchCsvPredictionResponse(BaseModel):
+    summary: BatchCsvSummary
+    predictions: list[BatchPredictionItem]
+    count: int
+
+
 class FeatureContribution(BaseModel):
     feature: str
     shap_value: float

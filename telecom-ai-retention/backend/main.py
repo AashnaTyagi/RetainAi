@@ -13,6 +13,7 @@ Run locally:
 Interactive docs (Swagger UI): http://localhost:8000/docs
 """
 
+import io
 import json
 import sys
 import time
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 import shap
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -29,10 +30,12 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from backend.schemas import (
+    BatchCsvPredictionResponse, BatchCsvSummary,
     BatchPredictionItem, BatchPredictionRequest, BatchPredictionResponse,
     CustomerInput, ExplainResponse, FeatureContribution, HealthResponse,
     MetricsResponse, ModelInfoResponse, PredictionResponse,
 )
+from src.batch import BatchValidationError, score_dataframe, summarize_batch
 from src.feature_engineering import clean_raw_data, engineer_features
 from src.preprocessing import ChurnPreprocessor, transform
 from src.recommendations import generate_recommendation
@@ -109,6 +112,7 @@ def _customer_to_features(customer: CustomerInput) -> pd.DataFrame:
         cleaned,
         revenue_bin_edges=preprocessor.revenue_bin_edges,
         spend_bin_edges=preprocessor.spend_bin_edges,
+        high_value_threshold=preprocessor.high_value_threshold,
     ).drop(columns=["Churn"])
     return transform(engineered, preprocessor)
 
@@ -190,6 +194,47 @@ def predict_batch(request: BatchPredictionRequest):
             priority=_priority(proba),
         ))
     return BatchPredictionResponse(predictions=results, count=len(results))
+
+
+@app.post("/predict_batch_csv", response_model=BatchCsvPredictionResponse, tags=["Prediction"])
+async def predict_batch_csv(file: UploadFile = File(...)):
+    """Bulk CSV inference: upload a CSV matching the Telco schema (without
+    Churn), score every row via the shared batch pipeline, and return a
+    business summary plus per-customer predictions."""
+    _require_model()
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=422, detail="Uploaded CSV file is empty.")
+    try:
+        df = pd.read_csv(io.BytesIO(raw_bytes))
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=f"Failed to parse CSV file: {e}")
+
+    if df.empty:
+        raise HTTPException(status_code=422, detail="Uploaded CSV contains no rows.")
+
+    try:
+        scored = score_dataframe(df, _state["model"], _state["preprocessor"])
+    except BatchValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=f"Failed to score CSV batch: {e}")
+
+    summary = summarize_batch(scored)
+    items = [
+        BatchPredictionItem(
+            index=i,
+            churn_probability=float(row["ChurnProbability"]),
+            prediction=row["Prediction"],
+            priority=_priority(float(row["ChurnProbability"])),
+        )
+        for i, row in scored.iterrows()
+    ]
+    return BatchCsvPredictionResponse(
+        summary=BatchCsvSummary(**summary),
+        predictions=items,
+        count=len(items),
+    )
 
 
 @app.post("/explain", response_model=ExplainResponse, tags=["Explainability"])
