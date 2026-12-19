@@ -21,6 +21,7 @@ Usage:
 """
 
 import argparse
+import inspect
 import json
 import os
 import time
@@ -181,9 +182,10 @@ def train(promote: bool = True):
         mlflow.log_artifact(str(cm_path))
         mlflow.log_artifact(str(fi_path))
 
-        model_info = mlflow.sklearn.log_model(
-            model, name="model", registered_model_name=REGISTERED_MODEL_NAME,
-        )
+        log_kwargs = {"name": "model", "registered_model_name": REGISTERED_MODEL_NAME}
+        if "skops_trusted_types" in inspect.signature(mlflow.sklearn.log_model).parameters:
+            log_kwargs["skops_trusted_types"] = ["sklearn.tree._tree.Tree"]
+        model_info = mlflow.sklearn.log_model(model, **log_kwargs)
         new_version = model_info.registered_model_version
         logger.info(f"Registered as {REGISTERED_MODEL_NAME} version {new_version}")
 
