@@ -251,7 +251,7 @@ def _nav_link(page: str, label: str, icon: str) -> None:
     standalone under Streamlit's AppTest without a multipage URL context."""
     try:
         st.page_link(page, label=label, icon=icon)
-    except KeyError:
+    except (KeyError, st.errors.StreamlitAPIException):
         pass
 
 
