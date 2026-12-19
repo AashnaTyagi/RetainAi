@@ -85,6 +85,17 @@ class TestEngineerFeatures:
         assert not engineered["RevenueSegment"].isnull().any()
         assert not engineered["SpendCategory"].isnull().any()
 
+    def test_single_row_uses_fixed_high_value_threshold(self, sample_customer_df, raw_df):
+        cleaned_full = clean_raw_data(raw_df)
+        bins = compute_quantile_bins(cleaned_full)
+        cutoff = float(cleaned_full["MonthlyCharges"].quantile(0.75))
+
+        low_charge = clean_raw_data(sample_customer_df.assign(MonthlyCharges=20.0, TotalCharges=100.0))
+        high_charge = clean_raw_data(sample_customer_df.assign(MonthlyCharges=cutoff + 10.0, TotalCharges=500.0))
+
+        assert engineer_features(low_charge, **bins, high_value_threshold=cutoff)["HighValueCustomer"].iloc[0] == 0
+        assert engineer_features(high_charge, **bins, high_value_threshold=cutoff)["HighValueCustomer"].iloc[0] == 1
+
     def test_without_bin_edges_uses_qcut_fallback(self, raw_df):
         # Batch use without pre-computed edges (e.g. standalone notebook
         # use) should still work via the qcut fallback path.

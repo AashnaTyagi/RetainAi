@@ -63,14 +63,19 @@ def engineer_features(
     df: pd.DataFrame,
     revenue_bin_edges: np.ndarray = None,
     spend_bin_edges: np.ndarray = None,
+    high_value_threshold: float = None,
 ) -> pd.DataFrame:
-    """Add the 12 engineered features validated in Phase 2 of the
+    """Add the 14 engineered features validated in Phase 2 of the
     notebook. Expects `clean_raw_data` to have already run.
 
     `revenue_bin_edges` / `spend_bin_edges` should be the fixed edges
     from `compute_quantile_bins()` on the TRAINING data -- required for
     single-row (live inference) input, and recommended even for batch
-    use so a re-run doesn't silently produce different bin boundaries."""
+    use so a re-run doesn't silently produce different bin boundaries.
+
+    `high_value_threshold` should be the training-set 75th percentile of
+    `MonthlyCharges` so single-row inference doesn't trivially evaluate
+    `MonthlyCharges >= MonthlyCharges` as always 1."""
     df = df.copy()
 
     # Total subscribed services -- a strong, well-known churn signal:
@@ -96,9 +101,12 @@ def engineer_features(
     # Risk / value / segment flags
     df["LongTermCustomerFlag"] = (df["tenure"] >= 24).astype(int)
     df["LowTenureFlag"] = (df["tenure"] <= 12).astype(int)
-    df["HighValueCustomer"] = (
-        df["MonthlyCharges"] >= df["MonthlyCharges"].quantile(0.75)
-    ).astype(int)
+    hv_cutoff = (
+        high_value_threshold
+        if high_value_threshold is not None
+        else df["MonthlyCharges"].quantile(0.75)
+    )
+    df["HighValueCustomer"] = (df["MonthlyCharges"] >= hv_cutoff).astype(int)
     df["HighMonthlyChargesFlag"] = (df["MonthlyCharges"] > 70).astype(int)
     df["AutoPaymentUser"] = df["PaymentMethod"].isin(
         ["Bank transfer (automatic)", "Credit card (automatic)"]

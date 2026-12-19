@@ -39,6 +39,7 @@ class ChurnPreprocessor:
     scaler: StandardScaler = None
     revenue_bin_edges: object = None
     spend_bin_edges: object = None
+    high_value_threshold: float = None
 
     def save(self, path: str) -> None:
         joblib.dump(self, path)
@@ -52,6 +53,7 @@ def fit_transform(
     df: pd.DataFrame,
     revenue_bin_edges=None,
     spend_bin_edges=None,
+    high_value_threshold: float = None,
 ) -> tuple[pd.DataFrame, pd.Series, ChurnPreprocessor]:
     """Fit encoding + scaling on a full (already feature-engineered)
     training dataframe. Returns (X, y, fitted_preprocessor).
@@ -95,6 +97,7 @@ def fit_transform(
         scaler=scaler,
         revenue_bin_edges=revenue_bin_edges,
         spend_bin_edges=spend_bin_edges,
+        high_value_threshold=high_value_threshold,
     )
     return X, y, preprocessor
 

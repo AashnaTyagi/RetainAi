@@ -123,14 +123,18 @@ def train(promote: bool = True):
     logger.info("Loading and preparing data...")
     df = load_and_prepare_raw()
 
-    logger.info("Computing quantile bin edges from training data "
-                "(reused at inference so single-row predictions don't break)")
+    logger.info("Computing quantile bin edges and high-value threshold from training data "
+                "(reused at inference so single-row predictions don't break or skew)")
     bins = compute_quantile_bins(df)
-    df = engineer_features(df, **bins)
+    high_value_threshold = float(df["MonthlyCharges"].quantile(0.75))
+    df = engineer_features(df, **bins, high_value_threshold=high_value_threshold)
 
     logger.info("Fitting encoders/scaler and building the feature matrix...")
     X, y, preprocessor = fit_transform(
-        df, revenue_bin_edges=bins["revenue_bin_edges"], spend_bin_edges=bins["spend_bin_edges"]
+        df,
+        revenue_bin_edges=bins["revenue_bin_edges"],
+        spend_bin_edges=bins["spend_bin_edges"],
+        high_value_threshold=high_value_threshold,
     )
 
     X_train, X_test, y_train, y_test = train_test_split(
