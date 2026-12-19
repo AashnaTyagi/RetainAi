@@ -1,0 +1,19 @@
+# Render Blueprint for the FastAPI backend.
+#
+# Render only reads render.yaml from the repository root, while the app lives
+# in telecom-ai-retention/. rootDir is not set, so dockerfilePath and
+# dockerContext are both resolved relative to the repository root.
+
+services:
+  - type: web
+    name: retainai-backend
+    runtime: docker
+    dockerfilePath: ./telecom-ai-retention/docker/backend.Dockerfile
+    dockerContext: ./telecom-ai-retention
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: PYTHONUNBUFFERED
+        value: "1"
