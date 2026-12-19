@@ -2,6 +2,5 @@
 # so Streamlit Community Cloud can boot immediately on a fresh clone.
 # GitHub Actions CI and Docker builds still retrain fresh via `src.train`.
 /test_reference.csv
-/confusion_matrix.json
 /confusion_matrix.png
 /feature_importance.png

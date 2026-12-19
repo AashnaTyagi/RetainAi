@@ -1,12 +1,13 @@
 import sys
 from pathlib import Path
 
+import json
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from loaders import load_model_comparison, load_metrics
+from loaders import load_model, load_model_comparison, load_metrics
 from ui import apply_theme, render_hero
 
 st.set_page_config(page_title="Model Comparison — RetainAI", page_icon="🏆", layout="wide")
@@ -59,3 +60,32 @@ c2.metric("Precision", f"{metrics['precision']:.3f}")
 c3.metric("Recall", f"{metrics['recall']:.3f}")
 c4.metric("F1 Score", f"{metrics['f1_score']:.3f}")
 c5.metric("ROC AUC", f"{metrics['roc_auc']:.3f}")
+
+cm_path = Path(__file__).resolve().parent.parent.parent / "models" / "confusion_matrix.json"
+col_cm, col_fi = st.columns(2)
+
+with col_cm:
+    st.markdown("**Confusion Matrix (held-out test set)**")
+    if cm_path.exists():
+        cm = json.loads(cm_path.read_text())
+        labels = ["No Churn", "Churn"]
+        cm_fig = px.imshow(
+            cm, x=labels, y=labels, text_auto=True, aspect="auto",
+            color_continuous_scale="Blues",
+            labels={"x": "Predicted", "y": "Actual", "color": "Customers"},
+        )
+        st.plotly_chart(cm_fig, width="stretch", key="mc_confusion_matrix")
+    else:
+        st.info("Confusion matrix not available. Run `python -m src.train` to generate it.")
+
+with col_fi:
+    st.markdown("**Top 15 Feature Importances**")
+    model = load_model()
+    if hasattr(model, "feature_importances_") and hasattr(model, "feature_names_in_"):
+        fi = (
+            pd.Series(model.feature_importances_, index=model.feature_names_in_)
+            .sort_values(ascending=False).head(15).iloc[::-1]
+        )
+        fi_fig = px.bar(fi, orientation="h", labels={"value": "Importance", "index": "Feature"})
+        fi_fig.update_layout(showlegend=False)
+        st.plotly_chart(fi_fig, width="stretch", key="mc_feature_importance")
