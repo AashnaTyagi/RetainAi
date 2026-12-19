@@ -6,6 +6,8 @@
 
 *Predict churn. Explain why. Act in time.*
 
+**[Live Demo →](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/)**
+
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/AashnaTyagi/RetainAi/actions/workflows/tests.yml/badge.svg)](https://github.com/AashnaTyagi/RetainAi/actions/workflows/tests.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)](telecom-ai-retention/backend/main.py)
@@ -185,8 +187,8 @@ pytest --cov=src --cov=backend --cov-report=term-missing
 
 Deployment configs are included for **5 cloud platforms** under [`telecom-ai-retention/deploy/`](telecom-ai-retention/deploy/DEPLOYMENT.md):
 
-- **Streamlit Community Cloud** — point to `telecom-ai-retention/app/Home.py`
-- **Render** — `deploy/render.yaml` (Blueprint)
+- **Streamlit Community Cloud** — dashboard, live at [retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/) (entry point `telecom-ai-retention/app/Home.py`)
+- **Render** — FastAPI backend, deployed from the root [`render.yaml`](render.yaml) Blueprint
 - **Railway** — `deploy/railway-backend.json`, `deploy/railway-frontend.json`
 - **AWS App Runner** — `deploy/aws/`
 - **Azure Container Apps** — `deploy/azure/deploy.sh`
