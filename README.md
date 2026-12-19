@@ -6,7 +6,7 @@
 
 *Predict churn. Explain why. Act in time.*
 
-**[Live Demo →](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/)**
+[**Live Demo**](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/) · [Architecture](#architecture) · [API Reference](#fastapi-endpoints) · [Quick Start](#quick-start)
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/AashnaTyagi/RetainAi/actions/workflows/tests.yml/badge.svg)](https://github.com/AashnaTyagi/RetainAi/actions/workflows/tests.yml)
@@ -15,6 +15,7 @@
 [![MLflow](https://img.shields.io/badge/MLflow-Tracking%20%26%20Registry-0194E2?logo=mlflow&logoColor=white)](telecom-ai-retention/src/train.py)
 [![DVC](https://img.shields.io/badge/DVC-Pipeline-945DD6?logo=dvc&logoColor=white)](telecom-ai-retention/dvc.yaml)
 [![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?logo=docker&logoColor=white)](telecom-ai-retention/docker-compose.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](telecom-ai-retention/LICENSE)
 
 </div>
@@ -22,6 +23,17 @@
 ---
 
 RetainAI is a production-ready customer churn prediction and retention intelligence platform. Instead of stopping at a probability score, it **predicts** which customers are likely to churn, **explains** the drivers behind each prediction with SHAP, and converts those drivers into **concrete, prioritized retention actions** — served through both a dark-themed Streamlit dashboard and a validated FastAPI REST service.
+
+## Live Demo
+
+| Component | Platform | Link |
+| :--- | :--- | :--- |
+| **Streamlit Dashboard** (11 pages: prediction, SHAP explanations, segmentation, batch scoring, PDF reports) | Streamlit Community Cloud | [Open the app](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/) |
+| **FastAPI Backend** (REST API with Swagger docs at `/docs`) | Render (Docker, free tier) | Deployed from [`render.yaml`](render.yaml) |
+
+> The Render free tier spins down after inactivity, so the first API request after an idle period can take up to a minute.
+
+---
 
 ## At a Glance
 
@@ -187,12 +199,14 @@ pytest --cov=src --cov=backend --cov-report=term-missing
 
 Deployment configs are included for **5 cloud platforms** under [`telecom-ai-retention/deploy/`](telecom-ai-retention/deploy/DEPLOYMENT.md):
 
-- **Streamlit Community Cloud** — dashboard, live at [retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/) (entry point `telecom-ai-retention/app/Home.py`)
-- **Render** — FastAPI backend, deployed from the root [`render.yaml`](render.yaml) Blueprint
+- **Streamlit Community Cloud** — dashboard, live at [retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app](https://retainai-zjd9ss7uvoztf8egnpxp9c.streamlit.app/) (entry point `telecom-ai-retention/app/Home.py`; dependencies resolved from the root [`requirements.txt`](requirements.txt))
+- **Render** — FastAPI backend, deployed from the root [`render.yaml`](render.yaml) Blueprint (Docker build; the model is trained at image build time)
 - **Railway** — `deploy/railway-backend.json`, `deploy/railway-frontend.json`
 - **AWS App Runner** — `deploy/aws/`
 - **Azure Container Apps** — `deploy/azure/deploy.sh`
 - **GCP Cloud Run** — `deploy/gcp/`
+
+> **Model compatibility:** the committed `models/*.pkl` artifacts were serialized with `scikit-learn==1.9.0`, which is pinned for the dashboard deployment. Docker builds retrain the model, so they are unaffected; after changing the scikit-learn version locally, re-run `python -m src.train`.
 
 ---
 
@@ -201,6 +215,8 @@ Deployment configs are included for **5 cloud platforms** under [`telecom-ai-ret
 ```text
 RetainAi/
 ├── .github/workflows/tests.yml      # GitHub Actions CI (train + pytest + Streamlit checks)
+├── render.yaml                      # Render Blueprint (FastAPI backend)
+├── requirements.txt                 # Streamlit Cloud dependency entry point
 ├── README.md
 └── telecom-ai-retention/
     ├── .streamlit/config.toml       # Dark SaaS theme + custom grouped sidebar nav
