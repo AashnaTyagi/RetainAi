@@ -109,6 +109,7 @@ class TestScoreDataframe:
             cleaned,
             revenue_bin_edges=preprocessor.revenue_bin_edges,
             spend_bin_edges=preprocessor.spend_bin_edges,
+            high_value_threshold=preprocessor.high_value_threshold,
         ).drop(columns=["Churn"])
         X = transform(engineered, preprocessor)
         single_proba = model.predict_proba(X)[0, 1]
