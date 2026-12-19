@@ -1,1 +1,3 @@
-/Telco-Customer-Churn.csv
+# Telco-Customer-Churn.csv is intentionally committed so GitHub Actions CI,
+# Docker builds, and Streamlit Community Cloud work on a fresh clone.
+# DVC metadata (Telco-Customer-Churn.csv.dvc, dvc.yaml, dvc.lock) stays active.

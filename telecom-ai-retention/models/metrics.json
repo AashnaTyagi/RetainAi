@@ -1,0 +1,15 @@
+{
+  "model_name": "Gradient Boosting",
+  "accuracy": 0.7551454932576295,
+  "precision": 0.527306967984934,
+  "recall": 0.7486631016042781,
+  "f1_score": 0.6187845303867403,
+  "roc_auc": 0.8361517993231549,
+  "train_time_seconds": 2.107,
+  "n_features": 50,
+  "n_train_samples": 8178,
+  "n_test_samples": 1409,
+  "mlflow_run_id": "a21bd3337f2a4a5c8b4f44cfc091bbe4",
+  "registered_version": 2,
+  "promoted_to_production": false
+}

@@ -1,8 +1,7 @@
-/churn_model.pkl
-/preprocessor.pkl
-/feature_columns.json
+# Large/reproducible outputs stay ignored; core serving artifacts are tracked
+# so Streamlit Community Cloud can boot immediately on a fresh clone.
+# GitHub Actions CI and Docker builds still retrain fresh via `src.train`.
 /test_reference.csv
-/metrics.json
 /confusion_matrix.json
 /confusion_matrix.png
 /feature_importance.png
