@@ -33,6 +33,7 @@ RUN pip install --no-cache-dir -r requirements-frontend.txt
 
 COPY src/ ./src/
 COPY app/ ./app/
+COPY .streamlit/ ./.streamlit/
 COPY data/ ./data/
 
 COPY --from=trainer /app/models/churn_model.pkl ./models/churn_model.pkl

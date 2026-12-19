@@ -7,10 +7,15 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from loaders import load_business_findings
+from ui import apply_theme, render_hero
 
-st.set_page_config(page_title="Business Insights", page_icon="💼", layout="wide")
-st.title("💼 Business Insights")
-st.caption("From notebooks/Analysis.ipynb Phase 8 — full business analytics.")
+st.set_page_config(page_title="Business Insights — RetainAI", page_icon="💼", layout="wide")
+apply_theme()
+render_hero(
+    title="Business & Revenue Impact Insights",
+    subtitle="Quantifying monthly revenue exposure, segment-level risk concentration, and top-decile retention upside.",
+    badge="Revenue Analytics",
+)
 
 findings = load_business_findings()
 overview = findings["overview"]
@@ -73,9 +78,9 @@ If a retention team acts only on the model's **top-risk decile**:
 
 - They reach **~{top_decile['capture_rate']:.0%}** of all customers who actually churn
   (a **{top_decile['lift_over_random']:.2f}x** lift over random targeting)
-- That's **~${top_decile['addressable_monthly_revenue']:,.0f}/month** of revenue that becomes addressable
+- That's **~\\${top_decile['addressable_monthly_revenue']:,.0f}/month** of revenue that becomes addressable
 - Even a conservative 20% save rate on that outreach retains
-  **~${top_decile['illustrative_retained_revenue_at_20pct_save_rate']:,.0f}/month**
+  **~\\${top_decile['illustrative_retained_revenue_at_20pct_save_rate']:,.0f}/month**
 
 *(The 20% save rate is an illustrative assumption — replace with real numbers from a pilot campaign.)*
 """

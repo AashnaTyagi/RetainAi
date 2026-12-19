@@ -5,9 +5,15 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.recommendations import generate_recommendation
+from ui import apply_theme, render_hero
 
-st.set_page_config(page_title="Recommendations", page_icon="💡", layout="wide")
-st.title("💡 Retention Recommendations")
+st.set_page_config(page_title="Recommendations — RetainAI", page_icon="💡", layout="wide")
+apply_theme()
+render_hero(
+    title="Retention Recommendations",
+    subtitle="SHAP-grounded, prioritized playbooks tailored to each customer's top churn drivers.",
+    badge="Action Engine",
+)
 
 if "last_prediction" not in st.session_state or "top_risk_features" not in st.session_state:
     st.info(

@@ -8,13 +8,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from loaders import load_model, load_preprocessor
 from src.feature_engineering import clean_raw_data, engineer_features
 from src.preprocessing import transform
+from ui import apply_theme, make_risk_gauge, render_hero, render_section_title
 
-st.set_page_config(page_title="Customer Prediction", page_icon="🔮", layout="wide")
-st.title("🔮 Customer Prediction")
-st.caption(
-    "Enter a customer's details to get a live churn risk score from the "
-    "production model. Continue to the Explain Prediction and "
-    "Recommendations pages afterward to see why and what to do about it."
+st.set_page_config(page_title="Customer Prediction — RetainAI", page_icon="🔮", layout="wide")
+apply_theme()
+render_hero(
+    title="Live Customer Churn Prediction",
+    subtitle=(
+        "Score any customer profile in real time using the production model. "
+        "Continue to Explain Prediction and Recommendations to inspect SHAP drivers and next best actions."
+    ),
+    badge="Real-Time Inference",
 )
 
 with st.form("customer_form"):
@@ -77,6 +81,7 @@ if submitted:
         cleaned,
         revenue_bin_edges=preprocessor.revenue_bin_edges,
         spend_bin_edges=preprocessor.spend_bin_edges,
+        high_value_threshold=preprocessor.high_value_threshold,
     )
     engineered_for_model = engineered.drop(columns=["Churn"])
 
@@ -87,19 +92,22 @@ if submitted:
     prediction = "Churn" if proba >= 0.5 else "No Churn"
 
     st.markdown("---")
-    st.subheader("Prediction Result")
+    render_section_title("Prediction Result")
 
-    c1, c2 = st.columns([1, 2])
+    c1, c2 = st.columns([1.15, 1.85])
     with c1:
-        st.metric("Predicted Churn Probability", f"{proba:.1%}")
-        st.metric("Prediction", prediction)
+        st.plotly_chart(make_risk_gauge(proba), width="stretch", key="pred_risk_gauge")
     with c2:
+        m1, m2 = st.columns(2)
+        m1.metric("Predicted Probability", f"{proba:.1%}")
+        m2.metric("Classification", prediction)
         if proba >= 0.7:
-            st.error("🔴 **Urgent risk** — this customer should be prioritized for retention outreach.")
+            st.error("🔴 **Urgent risk** — prioritize for immediate retention specialist outreach.")
         elif proba >= 0.4:
-            st.warning("🟠 **Elevated risk** — proactive outreach recommended within the week.")
+            st.warning("🟠 **Elevated risk** — schedule proactive outreach within the week.")
         else:
-            st.success("🟢 **Low risk** — no immediate action needed; include in standard engagement.")
+            st.success("🟢 **Low risk** — no immediate intervention needed; keep in standard engagement.")
+        st.info("Saved — open **Explain Prediction** or **Recommendations** in the sidebar to see SHAP drivers and tailored actions.")
 
     # Store for the Explain Prediction and Recommendations pages
     st.session_state["last_prediction"] = {
@@ -107,4 +115,3 @@ if submitted:
         "proba": proba,
         "raw_input": raw_input.drop(columns=["customerID", "Churn"]).to_dict(orient="records")[0],
     }
-    st.success("Saved — open **Explain Prediction** or **Recommendations** in the sidebar to continue.")

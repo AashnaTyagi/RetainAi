@@ -7,9 +7,15 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from loaders import load_model_comparison, load_metrics
+from ui import apply_theme, render_hero
 
-st.set_page_config(page_title="Model Comparison", page_icon="🏆", layout="wide")
-st.title("🏆 Model Comparison")
+st.set_page_config(page_title="Model Comparison — RetainAI", page_icon="🏆", layout="wide")
+apply_theme()
+render_hero(
+    title="Model Benchmark & Comparison",
+    subtitle="Side-by-side comparison of 10 classification models across Accuracy, Precision, Recall, F1, and ROC AUC.",
+    badge="Evaluation",
+)
 
 comparison = load_model_comparison()
 metrics = load_metrics()

@@ -7,9 +7,15 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from loaders import load_model
+from ui import apply_theme, render_hero
 
-st.set_page_config(page_title="Explain Prediction", page_icon="🧠", layout="wide")
-st.title("🧠 Explain Prediction")
+st.set_page_config(page_title="Explain Prediction — RetainAI", page_icon="🧠", layout="wide")
+apply_theme()
+render_hero(
+    title="SHAP Prediction Explainability",
+    subtitle="See the exact positive and negative feature contributions driving the predicted churn probability.",
+    badge="Explainable AI",
+)
 
 if "last_prediction" not in st.session_state:
     st.info("Go to **Customer Prediction** first and submit a customer to see their explanation here.")

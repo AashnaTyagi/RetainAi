@@ -7,13 +7,14 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from loaders import load_business_findings
+from ui import apply_theme, render_hero
 
-st.set_page_config(page_title="Customer Segmentation", page_icon="🧩", layout="wide")
-st.title("🧩 Customer Segmentation")
-st.caption(
-    "From notebooks/Analysis.ipynb Phase 9 — KMeans clustering on tenure, "
-    "monthly charges, total charges, and services subscribed, auto-labeled "
-    "by risk / value / loyalty rules."
+st.set_page_config(page_title="Customer Segmentation — RetainAI", page_icon="🧩", layout="wide")
+apply_theme()
+render_hero(
+    title="Customer Segmentation",
+    subtitle="KMeans clustering across tenure, charges, and service adoption — auto-labeled by risk, value, and loyalty.",
+    badge="Clustering",
 )
 
 findings = load_business_findings()

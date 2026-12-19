@@ -9,12 +9,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from loaders import load_model, load_preprocessor
 from src.batch import BatchValidationError, REQUIRED_COLUMNS, score_dataframe, summarize_batch
 from src.reports import generate_pdf_report
+from ui import apply_theme, render_hero
 
-st.set_page_config(page_title="Batch Prediction", page_icon="📁", layout="wide")
-st.title("📁 Batch Prediction")
-st.caption(
-    "Upload a CSV of customers to score all of them at once — same model "
-    "and pipeline as the single-customer prediction page, applied in bulk."
+st.set_page_config(page_title="Batch Prediction — RetainAI", page_icon="📁", layout="wide")
+apply_theme()
+render_hero(
+    title="Batch CSV Prediction & PDF Reports",
+    subtitle="Upload a customer CSV to score thousands of accounts at once, quantify revenue at risk, and export an executive PDF report.",
+    badge="Bulk Scoring",
 )
 
 with st.expander("Expected CSV format"):

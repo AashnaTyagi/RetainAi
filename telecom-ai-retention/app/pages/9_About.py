@@ -1,7 +1,18 @@
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-st.set_page_config(page_title="About", page_icon="ℹ️", layout="wide")
-st.title("ℹ️ About This Project")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ui import apply_theme, render_hero
+
+st.set_page_config(page_title="About — RetainAI", page_icon="ℹ️", layout="wide")
+apply_theme()
+render_hero(
+    title="About RetainAI",
+    subtitle="Architecture, validated ML methodology, and production engineering behind this platform.",
+    badge="Documentation",
+)
 
 st.markdown(
     """

@@ -5,57 +5,58 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from loaders import load_business_findings, load_metrics
+from ui import apply_theme, render_card, render_hero, render_section_title
 
 st.set_page_config(
-    page_title="Telecom Retention Intelligence Platform",
+    page_title="RetainAI — Customer Retention Intelligence",
     page_icon="📡",
     layout="wide",
 )
+apply_theme()
 
 metrics = load_metrics()
 findings = load_business_findings()["overview"]
 
-st.title("📡 Telecom Customer Retention Intelligence Platform")
-st.caption(
-    "An end-to-end churn prediction and retention system — from raw "
-    "customer data to explainable, per-customer retention actions."
+render_hero(
+    title="RetainAI — Customer Retention Intelligence",
+    subtitle=(
+        "Predict churn before it happens, explain every risk score with SHAP, "
+        "and convert predictions into prioritized retention actions that protect recurring revenue."
+    ),
+    badge="Production ML Platform",
 )
 
-st.markdown("---")
-
+render_section_title("Executive Snapshot")
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Overall Churn Rate", f"{findings['overall_churn_rate']:.1%}")
 col2.metric("Monthly Revenue Lost", f"${findings['monthly_revenue_lost']:,.0f}")
 col3.metric("Model F1 Score", f"{metrics['f1_score']:.3f}")
 col4.metric("Model ROC AUC", f"{metrics['roc_auc']:.3f}")
 
-st.markdown("---")
-
+render_section_title("Why RetainAI")
 st.markdown(
-    f"""
-### What this platform does
-
-Every month, **{findings['churned_customers']:,} of {findings['total_customers']:,} customers**
-(**{findings['overall_churn_rate']:.1%}**) leave, costing roughly
-**${findings['monthly_revenue_lost']:,.0f}/month** in recurring revenue. This
-platform predicts which customers are at risk *before* they leave, explains
-*why* for each individual customer, and turns that into a concrete retention
-action — not just a probability score.
-
-### How it's built
-
-- **Data & Modeling** — 20 engineered features, ADASYN class-imbalance
-  handling, and a 10-model comparison (Gradient Boosting won on F1 score).
-  Full methodology in `notebooks/Analysis.ipynb`.
-- **Explainability** — SHAP and LIME explain every prediction at both the
-  global and individual-customer level.
-- **Business Intelligence** — customer segmentation and revenue-at-risk
-  analysis translate model output into a prioritized retention strategy.
-- **This app** — a live demo: predict a new customer's risk, see why, and
-  get a recommended retention action, in seconds.
-
-Use the sidebar to navigate between pages: Dashboard, EDA, Model Comparison,
-Customer Prediction, Explain Prediction, Business Insights, Customer
-Segmentation, Recommendations, and About.
-"""
+    f"Every month, **{findings['churned_customers']:,} of {findings['total_customers']:,} customers** "
+    f"(**{findings['overall_churn_rate']:.1%}**) churn, putting roughly "
+    f"**\\${findings['monthly_revenue_lost']:,.0f}/month** (**\\${findings['annualized_revenue_lost']:,.0f}/year**) "
+    "in recurring revenue at risk."
 )
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    render_card(
+        "🧠",
+        "Predict & Benchmark",
+        "14 engineered business features, ADASYN class-imbalance handling, and a 10-model benchmark where Gradient Boosting won on F1 score.",
+    )
+with c2:
+    render_card(
+        "🔍",
+        "Explain Every Decision",
+        "Global and per-customer SHAP & LIME explanations reveal the exact churn drivers behind every single prediction — never a black box.",
+    )
+with c3:
+    render_card(
+        "🎯",
+        "Act in Time",
+        "Grounded retention recommendations, customer segmentation, bulk CSV scoring, and branded executive PDF reports ready for ops teams.",
+    )

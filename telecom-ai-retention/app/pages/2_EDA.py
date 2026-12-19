@@ -7,12 +7,14 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from loaders import load_raw_data
+from ui import apply_theme, render_hero
 
-st.set_page_config(page_title="EDA", page_icon="🔎", layout="wide")
-st.title("🔎 Exploratory Data Analysis")
-st.caption(
-    "Interactive version of the deep EDA in notebooks/Analysis.ipynb (Phase 1). "
-    "Filter by segment to see how distributions shift."
+st.set_page_config(page_title="EDA — RetainAI", page_icon="🔎", layout="wide")
+apply_theme()
+render_hero(
+    title="Exploratory Data Analysis",
+    subtitle="Interactive exploration of customer demographics, service adoption, and churn patterns across segments.",
+    badge="Data Discovery",
 )
 
 df = load_raw_data().copy()
