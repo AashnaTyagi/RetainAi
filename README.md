@@ -1,101 +1,73 @@
+<div align="center">
+
 # RetainAI
 
-**Customer Retention Intelligence Platform**
+**Enterprise Customer Retention Intelligence Platform**
 
 *Predict churn. Explain why. Act in time.*
 
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-![Tests](https://github.com/AashnaTyagi/RetainAi/actions/workflows/tests.yml/badge.svg)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
-![Model](https://img.shields.io/badge/model-Gradient%20Boosting-orange)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Tests](https://github.com/AashnaTyagi/RetainAi/actions/workflows/tests.yml/badge.svg)](https://github.com/AashnaTyagi/RetainAi/actions/workflows/tests.yml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)](telecom-ai-retention/backend/main.py)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](telecom-ai-retention/app/Home.py)
+[![MLflow](https://img.shields.io/badge/MLflow-Tracking%20%26%20Registry-0194E2?logo=mlflow&logoColor=white)](telecom-ai-retention/src/train.py)
+[![DVC](https://img.shields.io/badge/DVC-Pipeline-945DD6?logo=dvc&logoColor=white)](telecom-ai-retention/dvc.yaml)
+[![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?logo=docker&logoColor=white)](telecom-ai-retention/docker-compose.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](telecom-ai-retention/LICENSE)
 
-The Tests badge above is wired to a real CI workflow
-([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) that trains
-the model and runs all 106 tests plus a Streamlit page-load check on every
-push, so it reflects a real, currently-passing pipeline rather than a static
-claim.
-
-## What RetainAI is
-
-RetainAI is a customer retention intelligence platform: it predicts which
-customers are about to churn, explains *why* in plain terms for each one, and
-converts that into a concrete retention action — not just a probability
-score. Built as a full production system, not a single notebook: a validated
-research pipeline, a modular Python package shared by every surface, a live
-app, a REST API, MLOps tracking, tests, containers, and multi-cloud
-deployment configs.
-
-**Mission:** give retention teams a model they can actually trust and act
-on — every prediction comes with a reason and a recommendation, every design
-decision is documented, and every claimed number in this repo has been
-verified by actually running the code, not just written down.
-
-*(Naming note: this product was built and validated under the working name
-"Telecom Customer Churn Prediction" / "Telecom Customer Retention Intelligence
-Platform," briefly rebranded as "RetainIQ," and is now RetainAI — the current
-product identity.)*
+</div>
 
 ---
 
-## Overview
+RetainAI is a production-ready customer churn prediction and retention intelligence platform. Instead of stopping at a probability score, it **predicts** which customers are likely to churn, **explains** the drivers behind each prediction with SHAP, and converts those drivers into **concrete, prioritized retention actions** — served through both a dark-themed Streamlit dashboard and a validated FastAPI REST service.
 
-Every month, **26.5% of this telecom's customers churn**, costing roughly
-**$139,000/month** in recurring revenue. RetainAI catches that risk early,
-explains each prediction with SHAP so it's actionable rather than a black
-box, and sizes exactly how much of that revenue is recoverable through
-targeted retention outreach.
+## At a Glance
 
-The methodology went through a full research pipeline (see
-[`notebooks/Analysis.ipynb`](telecom-ai-retention/notebooks/Analysis.ipynb)) before being distilled
-into the production `src/` package used by both the app and the API:
+| Churn Rate | Monthly Revenue Lost | Top-Decile Lift | Models Benchmarked | Engineered Features | Automated Tests |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **26.5%** | **$139,131** | **2.95x** | **10** | **14** | **106 passing** |
 
-| Stage | What it covers |
-|---|---|
-| EDA | Data quality, distributions, churn-rate breakdowns across every categorical feature |
-| Feature Engineering | 14 engineered features; fixed a real dtype bug in categorical encoding and train/serve skew on `HighValueCustomer` |
-| Class Imbalance | Compared No Balancing / SMOTE / ADASYN / Class Weights — ADASYN won |
-| Model Comparison | 10 models compared on Accuracy/Precision/Recall/F1/ROC AUC — Gradient Boosting won |
-| Hyperparameter Tuning | RandomizedSearchCV + GridSearchCV — an honest negative result reported as-is |
-| Model Validation | CV, learning/validation curves, ROC/PR curves, calibration, lift/gain chart |
-| Explainability | SHAP (global + per-customer), LIME cross-check, permutation importance |
-| Business Analytics | Revenue lost to churn, risk by segment, retention-opportunity sizing |
-| Customer Segmentation | KMeans / DBSCAN / hierarchical clustering, auto-labeled by risk/value/loyalty |
-| AI Retention Engine | SHAP-grounded, per-customer recommendations with an LLM-prompt extension pattern |
+*(1,869 of 7,043 customers churn monthly — ~$1.67M annualized. Targeting the model's top-risk decile captures ~29% of churners, representing ~$41K/month in addressable revenue.)*
 
-Every one of those findings was validated by actually running the notebook
-end-to-end, not just written and assumed correct — including catching and
-fixing three real bugs along the way (a pandas dtype mismatch, a duplicate
-one-hot-encoding bug, and a single-row inference failure), documented in-line
-where they were found.
+---
+
+## Key Capabilities
+
+| Area | What's Built |
+| :--- | :--- |
+| **Modeling & Imbalance** | 10-model benchmark (Gradient Boosting, CatBoost, Logistic Regression, Random Forest, LightGBM, Voting, Stacking, XGBoost, Extra Trees, Decision Tree); compared SMOTE, ADASYN, and class weighting — ADASYN + Gradient Boosting won on F1. |
+| **Feature Engineering** | 14 domain features (CLV, spend intensity, contract risk, service adoption, tenure/revenue segments) with fixed training-time quantile edges and `HighValueCustomer` cutoff persisted on `ChurnPreprocessor` to prevent train/serve skew. |
+| **Explainable AI** | Global and per-customer SHAP waterfall plots, LIME cross-checks, and permutation importance. |
+| **Retention Engine** | Maps individual SHAP risk drivers to prioritized, deduplicated retention playbooks (`Urgent`, `High`, `Monitor`). |
+| **Serving Layer** | FastAPI backend with Pydantic validation, single prediction, JSON batch, and **bulk CSV upload** (`/predict_batch_csv`); modern dark-themed Streamlit app (`Home` + 10 pages) with executive **PDF reports**. |
+| **MLOps & CI/CD** | DVC-versioned pipeline, MLflow experiment tracking + gated `production` alias promotion, multi-stage self-training Docker builds, GitHub Actions CI running training + 106 tests + 11-page Streamlit smoke checks on every push. |
 
 ---
 
 ## Architecture
 
-See [`docs/architecture.md`](telecom-ai-retention/docs/architecture.md) for the full diagram plus
-the reasoning behind each major design decision. Short version:
-
 ```mermaid
 flowchart LR
     subgraph Research
-        NB[notebooks/Analysis.ipynb<br/>validated research pipeline]
+        NB["notebooks/Analysis.ipynb<br/>Validated Research Pipeline"]
     end
 
-    subgraph Shared Core
-        FE[src/feature_engineering.py]
-        PP[src/preprocessing.py]
-        TR[src/train.py<br/>+ MLflow tracking]
-        RE[src/recommendations.py]
+    subgraph SharedCore["Shared Core (src/)"]
+        FE["feature_engineering.py<br/>14 Domain Features"]
+        PP["preprocessing.py<br/>Encoders · Scaler · Cutoffs"]
+        TR["train.py<br/>ADASYN + Gradient Boosting"]
+        BA["batch.py & reports.py<br/>Bulk Scoring · PDF"]
+        RE["recommendations.py<br/>Action Playbooks"]
     end
 
     subgraph Serving
-        APP[Streamlit App<br/>11 pages]
-        API[FastAPI Backend<br/>7 endpoints]
+        APP["Streamlit Dashboard<br/>Home + 10 Pages"]
+        API["FastAPI Backend<br/>7 REST Endpoints"]
     end
 
     subgraph MLOps
-        MLF[(MLflow Registry<br/>SQLite-backed)]
-        DVC[DVC Pipeline<br/>data → train]
+        MLF[("MLflow Registry<br/>SQLite-backed")]
+        DVC["DVC Pipeline<br/>dvc.yaml + dvc.lock"]
     end
 
     NB -. validated methodology .-> FE
@@ -104,237 +76,151 @@ flowchart LR
     DVC --> TR
     TR --> APP
     TR --> API
+    BA --> APP
+    BA --> API
     RE --> APP
     RE --> API
 ```
 
-`src/` is the single source of truth for feature engineering and preprocessing
-— the app, the API, and the training script all import the same functions, so
-there's no risk of the logic drifting out of sync between them (a real bug
-class this design specifically avoids — see `docs/architecture.md`).
+`src/` is the **single source of truth** across training, batch scoring, the FastAPI service, and the Streamlit dashboard — preventing logic drift between offline experimentation and live inference.
 
 ---
 
-## Features
+## Model Results
 
-- **Live churn prediction** for any customer, via app form or REST API
-- **Per-customer SHAP explanations** — waterfall plots showing exactly which
-  factors drove each prediction, not just a global feature-importance chart
-- **Grounded retention recommendations** — SHAP drivers mapped to concrete,
-  prioritized actions (not a generic "contact this customer" message)
-- **Interactive EDA and business insights** with live filtering
-- **Model comparison dashboard** — all 10 candidate models, side by side
-- **Customer segmentation** — 4 auto-labeled Risk × Value × Loyalty segments
-- **Batch prediction** — upload a CSV, score any number of customers at once,
-  get a business summary (revenue at risk, priority breakdown), and download
-  either the scored CSV or a branded executive PDF report (KPIs, feature
-  importance chart, grounded recommendations, highest-risk customer table)
-- **REST API** with Pydantic validation, JSON & CSV batch prediction (`POST /predict_batch`, `POST /predict_batch_csv`), and Swagger docs
-- **MLflow experiment tracking** with a registry gate that only promotes a
-  model to "production" if it actually beats the current one
-- **106 automated tests** (unit, API, model quality, data validation, reports)
-- **Docker + 5-platform cloud deployment configs** (Render, Railway, AWS,
-  Azure, GCP)
+### Offline Benchmark (`notebooks/Analysis.ipynb` — Phase 4)
 
----
+| Model | Accuracy | Precision | Recall | F1 | ROC AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Gradient Boosting ⭐** | 0.780 | 0.560 | 0.791 | **0.656** | 0.855 |
+| CatBoost | 0.795 | 0.595 | 0.705 | 0.645 | 0.851 |
+| Logistic Regression | 0.781 | 0.567 | 0.727 | 0.637 | 0.851 |
+| Random Forest | 0.778 | 0.571 | 0.643 | 0.605 | 0.835 |
+| LightGBM | 0.776 | 0.570 | 0.619 | 0.594 | 0.835 |
+| Voting Classifier | 0.781 | 0.583 | 0.603 | 0.593 | 0.836 |
+| Stacking Classifier | 0.781 | 0.586 | 0.587 | 0.586 | 0.838 |
+| XGBoost | 0.778 | 0.581 | 0.579 | 0.580 | 0.818 |
+| Extra Trees | 0.771 | 0.571 | 0.547 | 0.559 | 0.812 |
+| Decision Tree | 0.708 | 0.458 | 0.560 | 0.504 | 0.662 |
 
-## Tech Stack
+> **Honest tuning note:** `RandomizedSearchCV` and `GridSearchCV` tuning on Random Forest, XGBoost, LightGBM, and CatBoost did **not** beat untuned Gradient Boosting (best tuned: XGBoost F1 `0.653` vs. `0.656`). This negative result is preserved in the notebook and `models/model_comparison.json`.
 
-**ML / Data:** Python, pandas, NumPy, scikit-learn, XGBoost, LightGBM, CatBoost,
-imbalanced-learn, SHAP, LIME
-**Serving:** FastAPI, Pydantic, Streamlit, Plotly, Matplotlib
-**MLOps:** MLflow (tracking + model registry), DVC (pipeline + data versioning)
-**Testing:** pytest, pytest-cov, Streamlit AppTest, FastAPI TestClient
-**Infra:** Docker (multi-stage builds), docker-compose, Render / Railway / AWS
-App Runner / Azure Container Apps / GCP Cloud Run
+### Reproducible Production Run (`src/train.py`)
+
+| Accuracy | Precision | Recall | F1 Score | ROC AUC |
+| :---: | :---: | :---: | :---: | :---: |
+| **0.755** | **0.527** | **0.749** | **0.619** | **0.836** |
+
+*(Trained on a fresh stratified split via `python -m src.train --no-promote`; tracked in MLflow and locked in `dvc.lock`.)*
 
 ---
 
-## Installation
+## FastAPI Endpoints
+
+Interactive Swagger docs are available at `/docs` once the backend is running.
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Liveness & model-readiness check |
+| `GET` | `/model_info` | Active model type, feature list, and training strategy |
+| `GET` | `/metrics` | Held-out test metrics from the production run |
+| `POST` | `/predict` | Single-customer churn probability, label, and priority |
+| `POST` | `/predict_batch` | JSON batch scoring (up to 500 customers) |
+| `POST` | `/predict_batch_csv` | Bulk CSV upload returning business summary + scored items |
+| `POST` | `/explain` | Per-customer SHAP contributions + grounded retention actions |
+
+---
+
+## Quick Start
+
+### Local Development
 
 ```bash
 git clone https://github.com/AashnaTyagi/RetainAi.git
 cd RetainAi/telecom-ai-retention
+
+python -m venv venv
+# Windows: venv\Scripts\activate
+# macOS/Linux: source venv/bin/activate
+
 pip install -r requirements.txt
-
-python -m src.train          # trains the model, generates all artifacts in models/
-
-streamlit run app/Home.py                     # the app, at localhost:8501
-uvicorn backend.main:app --reload             # the API, at localhost:8000/docs
+python -m src.train          # trains model & writes artifacts to models/
 ```
 
-Or with Docker (each image trains its own model at build time, fully
-self-contained):
+Run the API and dashboard in two terminals:
 
 ```bash
+# Terminal 1 — FastAPI backend (http://localhost:8000/docs)
+uvicorn backend.main:app --reload
+
+# Terminal 2 — Streamlit dashboard (http://localhost:8501)
+streamlit run app/Home.py
+```
+
+### Docker Compose
+
+Each image is a self-contained multi-stage build that trains its own model at build time:
+
+```bash
+cd telecom-ai-retention
 docker compose up --build
 ```
 
-Full testing and cloud-deployment instructions are in the sections below and
-in [`deploy/DEPLOYMENT.md`](telecom-ai-retention/deploy/DEPLOYMENT.md).
+---
+
+## Testing & CI
+
+```bash
+cd telecom-ai-retention
+pytest --cov=src --cov=backend --cov-report=term-missing
+```
+
+- **106 automated tests** covering unit logic, data validation, model quality, batch scoring, PDF report generation, and FastAPI endpoints.
+- **Coverage:** `100%` on `src/feature_engineering.py`, `src/preprocessing.py`, `src/recommendations.py`, `src/batch.py`, and `backend/schemas.py`; `99%` on `src/reports.py`; `87%` on `backend/main.py`.
+- **GitHub Actions** ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) trains the model, runs the full test suite, and verifies all 11 Streamlit pages load on every push and pull request to `main`.
 
 ---
 
-## Screenshots
+## Deployment
 
-**Home**
-![Home](telecom-ai-retention/docs/screenshots/home.png)
+Deployment configs are included for **5 cloud platforms** under [`telecom-ai-retention/deploy/`](telecom-ai-retention/deploy/DEPLOYMENT.md):
 
-**Dashboard**
-![Dashboard](telecom-ai-retention/docs/screenshots/dashboard.png)
-
-**Customer Prediction**
-![Customer Prediction](telecom-ai-retention/docs/screenshots/prediction.png)
-
-**Explain Prediction (SHAP)**
-![Explain Prediction](telecom-ai-retention/docs/screenshots/explain.png)
-
-**Batch Prediction**
-![Batch Prediction](telecom-ai-retention/docs/screenshots/batch.png)
-
----
-
-## Results
-
-**Model comparison (research pipeline, on the notebook's validated split):**
-
-| Model | Accuracy | Precision | Recall | F1 | ROC AUC |
-|---|---|---|---|---|---|
-| **Gradient Boosting** ⭐ | 0.780 | 0.560 | 0.791 | **0.656** | 0.855 |
-| CatBoost | 0.795 | 0.595 | 0.705 | 0.645 | 0.851 |
-| Logistic Regression | 0.781 | 0.567 | 0.727 | 0.637 | 0.851 |
-| Random Forest | 0.778 | 0.571 | 0.643 | 0.605 | 0.835 |
-| XGBoost | 0.778 | 0.581 | 0.579 | 0.580 | 0.818 |
-| Decision Tree | 0.708 | 0.458 | 0.560 | 0.504 | 0.662 |
-
-*(Full 10-model table, hyperparameter tuning results, and cross-validation in
-the notebook — hyperparameter tuning did **not** beat this untuned baseline,
-an honest finding kept in rather than discarded.)*
-
-**Business impact:**
-- Overall churn rate: **26.5%** (1,869 of 7,043 customers)
-- Monthly recurring revenue lost: **$139,131** (~$1.67M annualized)
-- Targeting the model's top-risk decile captures **~29% of churners** at a
-  **2.95x lift** over random targeting — ~$41,000/month of addressable revenue
-
-**Production model (`src/train.py`, reproducible run):** Accuracy 0.755,
-Precision 0.527, Recall 0.749, F1 0.619, ROC AUC 0.836 — close to but not
-identical to the notebook's numbers, since it's a fresh train/test split; both
-are legitimate, and this is called out explicitly in the app's Model
-Comparison page rather than presented as a single number.
-
----
-
-## Roadmap
-
-Near-term, in rough priority order:
-
-- Wire the Streamlit app to call the FastAPI backend directly (currently both
-  independently import `src/`, which works but doesn't demonstrate the two
-  services actually integrated — noted honestly in `deploy/DEPLOYMENT.md`)
-- Authentication (JWT + roles) and rate limiting before any public deployment
-  with real customer data (see `telecom-ai-retention/docs/API.md`)
-- Role-based dashboards (CEO / Marketing / Sales / Customer Success / Admin)
-- Real-time monitoring (latency, drift, error rate) on top of the existing
-  MLflow tracking
-- A conversational assistant over the existing SHAP/business-analytics output
-  ("why are customers leaving," "summarize this month's churn")
-- What-if simulator (adjust a customer's contract/tenure/charges and see the
-  prediction update live) — natural extension of the existing Explain
-  Prediction page
-- A/B test the retention recommendations against an actual pilot campaign to
-  replace the illustrative 20% save-rate assumption with a measured one
-
-These are scoped as future work, not implemented in this delivery — listed
-here so the direction is clear rather than promised as already built.
-
-## Contributing
-
-See [`CONTRIBUTING.md`](telecom-ai-retention/CONTRIBUTING.md).
-
----
-
-## Resume Bullet Points
-
-> Built RetainAI, an AI-powered customer retention intelligence platform,
-> using ensemble machine learning, explainable AI, and business analytics —
-> compared 10 classification models, selected the best performer by F1 score,
-> and validated it with cross-validation, calibration analysis, and a
-> lift/gain chart tying model output directly to revenue impact.
-
-> Developed an end-to-end ML pipeline featuring 12 engineered features,
-> ADASYN class-imbalance handling, SHAP/LIME explainability, KMeans/DBSCAN
-> customer segmentation, and a grounded AI retention recommendation engine —
-> deployed as a Streamlit app and a FastAPI REST service with MLflow
-> experiment tracking and 102 automated tests.
-
-> Established MLOps practices for the platform: DVC-versioned data/pipeline,
-> an MLflow model registry gated to only promote a new model version if it
-> beats the current one, self-training multi-stage Docker builds, a CI
-> pipeline running the full test suite plus a live Streamlit smoke check on
-> every push, and deployment configs for 5 cloud platforms (Render, Railway,
-> AWS, Azure, GCP).
+- **Streamlit Community Cloud** — point to `telecom-ai-retention/app/Home.py`
+- **Render** — `deploy/render.yaml` (Blueprint)
+- **Railway** — `deploy/railway-backend.json`, `deploy/railway-frontend.json`
+- **AWS App Runner** — `deploy/aws/`
+- **Azure Container Apps** — `deploy/azure/deploy.sh`
+- **GCP Cloud Run** — `deploy/gcp/`
 
 ---
 
 ## Project Structure
 
-```
-RetainAi/                          # repo root
+```text
+RetainAi/
+├── .github/workflows/tests.yml      # GitHub Actions CI (train + pytest + Streamlit checks)
 ├── README.md
-├── .gitignore
-└── telecom-ai-retention/          # project code (see naming note above)
-    ├── src/                   # Shared, reusable pipeline modules (single source of truth)
-    │   ├── feature_engineering.py
-    │   ├── preprocessing.py
-    │   ├── train.py            # MLflow tracking + registry gating
-    │   └── recommendations.py
-    ├── models/                 # Trained artifacts (generated) + static reference data
-    ├── data/                   # Source dataset (DVC-tracked)
-    ├── app/                    # Streamlit application (11 pages)
-    ├── backend/                 # FastAPI REST API (7 endpoints)
-    ├── docker/                 # Self-training multi-stage Dockerfiles
-    ├── deploy/                 # Render, Railway, AWS, Azure, GCP configs
-    ├── notebooks/Analysis.ipynb # Full validated research pipeline
-    ├── tests/                  # 106 tests: unit, API, model, data validation, reports
-    ├── .github/workflows/       # CI: trains model, runs tests, checks all app pages
-    ├── docs/
-    │   ├── architecture.md
-    │   └── API.md
+└── telecom-ai-retention/
+    ├── .streamlit/config.toml       # Dark SaaS theme + custom grouped sidebar nav
+    ├── app/                         # Streamlit dashboard (Home + 10 pages + ui.py theme)
+    ├── backend/                     # FastAPI REST API (7 endpoints + Pydantic schemas)
+    ├── src/                         # Shared core (features, preprocessing, train, batch, reports, recommendations)
+    ├── models/                      # Trained artifacts & offline comparison JSONs
+    ├── data/                        # Source Telco dataset (DVC-tracked)
+    ├── docker/                      # Multi-stage self-training Dockerfiles
+    ├── deploy/                      # Render, Railway, AWS, Azure, GCP configs
+    ├── docs/                        # Architecture & API documentation
+    ├── notebooks/Analysis.ipynb     # Full validated research pipeline
+    ├── tests/                       # 106 pytest tests
     ├── docker-compose.yml
-    ├── dvc.yaml
-    ├── pytest.ini
-    ├── CONTRIBUTING.md
-    ├── LICENSE
+    ├── dvc.yaml & dvc.lock
     └── requirements*.txt
 ```
 
 ---
 
-## Testing
+## Author & License
 
-Run from inside `telecom-ai-retention/` (see Installation above):
+Built by **Aashna Tyagi** — [GitHub](https://github.com/AashnaTyagi)
 
-```bash
-python -m src.train
-pytest                                                     # 106 tests
-pytest --cov=src --cov=backend --cov-report=term-missing   # coverage
-```
-
-Coverage: 100% on `feature_engineering`, `preprocessing`, `recommendations`,
-and the API schemas; 88% on the backend. `train.py` is validated by direct
-execution rather than unit tests — documented honestly rather than padded.
-
-CI ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs this
-exact sequence — train, test, verify every Streamlit page loads — on every
-push and pull request to `main`.
-
----
-
-## Author
-
-**Aashna Tyagi** — [github.com/AashnaTyagi](https://github.com/AashnaTyagi)
-
-## License
-
-MIT — see [`LICENSE`](telecom-ai-retention/LICENSE).
+Licensed under the [MIT License](telecom-ai-retention/LICENSE).
