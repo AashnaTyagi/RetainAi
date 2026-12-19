@@ -10,8 +10,8 @@
 ![Model](https://img.shields.io/badge/model-Gradient%20Boosting-orange)
 
 The Tests badge above is wired to a real CI workflow
-([`.github/workflows/tests.yml`](telecom-ai-retention/.github/workflows/tests.yml)) that trains
-the model and runs all 102 tests plus a Streamlit page-load check on every
+([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) that trains
+the model and runs all 106 tests plus a Streamlit page-load check on every
 push, so it reflects a real, currently-passing pipeline rather than a static
 claim.
 
@@ -52,7 +52,7 @@ into the production `src/` package used by both the app and the API:
 | Stage | What it covers |
 |---|---|
 | EDA | Data quality, distributions, churn-rate breakdowns across every categorical feature |
-| Feature Engineering | 12 engineered features; fixed a real dtype bug in categorical encoding |
+| Feature Engineering | 14 engineered features; fixed a real dtype bug in categorical encoding and train/serve skew on `HighValueCustomer` |
 | Class Imbalance | Compared No Balancing / SMOTE / ADASYN / Class Weights — ADASYN won |
 | Model Comparison | 10 models compared on Accuracy/Precision/Recall/F1/ROC AUC — Gradient Boosting won |
 | Hyperparameter Tuning | RandomizedSearchCV + GridSearchCV — an honest negative result reported as-is |
@@ -90,7 +90,7 @@ flowchart LR
 
     subgraph Serving
         APP[Streamlit App<br/>11 pages]
-        API[FastAPI Backend<br/>6 endpoints]
+        API[FastAPI Backend<br/>7 endpoints]
     end
 
     subgraph MLOps
@@ -129,10 +129,10 @@ class this design specifically avoids — see `docs/architecture.md`).
   get a business summary (revenue at risk, priority breakdown), and download
   either the scored CSV or a branded executive PDF report (KPIs, feature
   importance chart, grounded recommendations, highest-risk customer table)
-- **REST API** with Pydantic validation, batch prediction, and Swagger docs
+- **REST API** with Pydantic validation, JSON & CSV batch prediction (`POST /predict_batch`, `POST /predict_batch_csv`), and Swagger docs
 - **MLflow experiment tracking** with a registry gate that only promotes a
   model to "production" if it actually beats the current one
-- **102 automated tests** (unit, API, model quality, data validation, reports)
+- **106 automated tests** (unit, API, model quality, data validation, reports)
 - **Docker + 5-platform cloud deployment configs** (Render, Railway, AWS,
   Azure, GCP)
 
@@ -217,8 +217,8 @@ an honest finding kept in rather than discarded.)*
 - Targeting the model's top-risk decile captures **~29% of churners** at a
   **2.95x lift** over random targeting — ~$41,000/month of addressable revenue
 
-**Production model (`src/train.py`, reproducible run):** Accuracy 0.753,
-Precision 0.525, Recall 0.743, F1 0.615, ROC AUC 0.837 — close to but not
+**Production model (`src/train.py`, reproducible run):** Accuracy 0.755,
+Precision 0.527, Recall 0.749, F1 0.619, ROC AUC 0.836 — close to but not
 identical to the notebook's numbers, since it's a fresh train/test split; both
 are legitimate, and this is called out explicitly in the app's Model
 Comparison page rather than presented as a single number.
@@ -292,11 +292,11 @@ RetainAi/                          # repo root
     ├── models/                 # Trained artifacts (generated) + static reference data
     ├── data/                   # Source dataset (DVC-tracked)
     ├── app/                    # Streamlit application (11 pages)
-    ├── backend/                 # FastAPI REST API (6 endpoints)
+    ├── backend/                 # FastAPI REST API (7 endpoints)
     ├── docker/                 # Self-training multi-stage Dockerfiles
     ├── deploy/                 # Render, Railway, AWS, Azure, GCP configs
     ├── notebooks/Analysis.ipynb # Full validated research pipeline
-    ├── tests/                  # 102 tests: unit, API, model, data validation, reports
+    ├── tests/                  # 106 tests: unit, API, model, data validation, reports
     ├── .github/workflows/       # CI: trains model, runs tests, checks all app pages
     ├── docs/
     │   ├── architecture.md
@@ -317,7 +317,7 @@ Run from inside `telecom-ai-retention/` (see Installation above):
 
 ```bash
 python -m src.train
-pytest                                                     # 102 tests
+pytest                                                     # 106 tests
 pytest --cov=src --cov=backend --cov-report=term-missing   # coverage
 ```
 
@@ -325,7 +325,7 @@ Coverage: 100% on `feature_engineering`, `preprocessing`, `recommendations`,
 and the API schemas; 88% on the backend. `train.py` is validated by direct
 execution rather than unit tests — documented honestly rather than padded.
 
-CI ([`.github/workflows/tests.yml`](telecom-ai-retention/.github/workflows/tests.yml)) runs this
+CI ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs this
 exact sequence — train, test, verify every Streamlit page loads — on every
 push and pull request to `main`.
 
